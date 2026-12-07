@@ -395,7 +395,7 @@ function LoginForm() {
             </div>
 
             {/* SSO button */}
-            <button
+            {/* <button
               type="button"
               onClick={handleSsoLogin}
               disabled={ssoLoading}
@@ -431,7 +431,7 @@ function LoginForm() {
                   Login SSO SICAKEP
                 </>
               )}
-            </button>
+            </button> */}
           </form> : <div aria-hidden="true" style={{ minHeight: 440 }} />}
 
           {/* footer */}
