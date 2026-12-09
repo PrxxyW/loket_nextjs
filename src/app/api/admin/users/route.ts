@@ -11,6 +11,7 @@ export async function GET() {
       username: true,
       nipLama: true,
       isAdmin: true,
+      isEvaluationAdmin: true,
       counterId: true,
     },
   });
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
   const password =
     typeof body?.password === "string" ? body.password.trim() : "";
   const isAdmin = Boolean(body?.isAdmin);
+  const isEvaluationAdmin = Boolean(body?.isEvaluationAdmin);
   const counterId =
     body?.counterId === null || body?.counterId === undefined
       ? null
@@ -58,6 +60,7 @@ export async function POST(request: Request) {
       username,
       password: hash,
       isAdmin,
+      isEvaluationAdmin,
       counterId,
     },
   });
@@ -69,6 +72,7 @@ export async function POST(request: Request) {
       username: user.username,
       nipLama: user.nipLama,
       isAdmin: user.isAdmin,
+      isEvaluationAdmin: user.isEvaluationAdmin,
       counterId: user.counterId,
     },
   });
@@ -84,6 +88,7 @@ export async function PUT(request: Request) {
   const password =
     typeof body?.password === "string" ? body.password.trim() : "";
   const isAdmin = Boolean(body?.isAdmin);
+  const isEvaluationAdmin = Boolean(body?.isEvaluationAdmin);
   const counterId =
     body?.counterId === null || body?.counterId === undefined
       ? null
@@ -118,6 +123,7 @@ export async function PUT(request: Request) {
     nipLama: string;
     username: string;
     isAdmin: boolean;
+    isEvaluationAdmin: boolean;
     counterId: number | null;
     password?: string;
   } = {
@@ -125,6 +131,7 @@ export async function PUT(request: Request) {
     nipLama,
     username,
     isAdmin,
+    isEvaluationAdmin,
     counterId,
   };
 
@@ -144,6 +151,7 @@ export async function PUT(request: Request) {
       username: user.username,
       nipLama: user.nipLama,
       isAdmin: user.isAdmin,
+      isEvaluationAdmin: user.isEvaluationAdmin,
       counterId: user.counterId,
     },
   });

@@ -109,7 +109,13 @@ export async function middleware(request: NextRequest) {
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
     const session = await getSession(request);
-    if (!session || !session.isAdmin) {
+    const isEvaluationRoute =
+      pathname.startsWith("/admin/penilaian-petugas") ||
+      pathname.startsWith("/api/admin/penilaian-petugas");
+    const allowed =
+      Boolean(session) &&
+      (session!.isAdmin || (isEvaluationRoute && Boolean(session!.isEvaluationAdmin)));
+    if (!allowed) {
       if (pathname.startsWith("/api/admin")) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }

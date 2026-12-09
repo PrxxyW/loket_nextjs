@@ -8,6 +8,7 @@ type User = {
   username: string;
   nipLama: string;
   isAdmin: boolean;
+  isEvaluationAdmin: boolean;
   counterId: number | null;
 };
 
@@ -24,6 +25,7 @@ const emptyForm = {
   password: "",
   counterId: "",
   isAdmin: false,
+  isEvaluationAdmin: false,
 };
 
 export default function AdminUsersPage() {
@@ -98,6 +100,7 @@ export default function AdminUsersPage() {
       password: "",
       counterId: user.counterId ? String(user.counterId) : "",
       isAdmin: user.isAdmin,
+      isEvaluationAdmin: Boolean(user.isEvaluationAdmin),
     });
     setStatus(null);
     setModalOpen(true);
@@ -120,6 +123,7 @@ export default function AdminUsersPage() {
       username: form.username,
       password: form.password,
       isAdmin: form.isAdmin,
+      isEvaluationAdmin: form.isEvaluationAdmin,
       counterId: form.counterId ? Number(form.counterId) : null,
     };
     const response = await fetch("/api/admin/users", {
@@ -228,13 +232,21 @@ export default function AdminUsersPage() {
                     <td className="px-4 py-3.5 font-mono text-xs text-zinc-600">{user.username}</td>
                     <td className="px-4 py-3.5 text-xs text-zinc-500">{user.nipLama || "-"}</td>
                     <td className="px-4 py-3.5">
-                      {user.isAdmin ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Ya
-                        </span>
-                      ) : (
-                        <span className="text-xs text-zinc-400">Tidak</span>
-                      )}
+                      <div className="flex flex-wrap gap-1.5">
+                        {user.isAdmin ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Administrator
+                          </span>
+                        ) : null}
+                        {user.isEvaluationAdmin ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[10px] font-bold text-violet-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-violet-500" /> Admin Penilaian
+                          </span>
+                        ) : null}
+                        {!user.isAdmin && !user.isEvaluationAdmin ? (
+                          <span className="text-xs text-zinc-400">Tidak</span>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-xs text-zinc-500">
                       {user.counterId ? counterMap.get(user.counterId) ?? `Loket ${user.counterId}` : "-"}
@@ -341,7 +353,14 @@ export default function AdminUsersPage() {
                 </div>
                 <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 py-3 transition hover:border-zinc-300">
                   <input type="checkbox" checked={form.isAdmin} onChange={(e) => setForm((f) => ({ ...f, isAdmin: e.target.checked }))} className="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500" />
-                  <span className="text-sm font-medium text-zinc-700">Jadikan admin</span>
+                  <span className="text-sm font-medium text-zinc-700">Jadikan admin (Administrator)</span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-violet-200 bg-violet-50/50 px-4 py-3 transition hover:border-violet-300">
+                  <input type="checkbox" checked={form.isEvaluationAdmin} onChange={(e) => setForm((f) => ({ ...f, isEvaluationAdmin: e.target.checked }))} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-violet-600 focus:ring-violet-500" />
+                  <div>
+                    <span className="block text-sm font-medium text-zinc-800">Jadikan Admin Penilaian</span>
+                    <span className="block text-xs text-zinc-500">Memiliki akses semua fitur petugas biasa dan halaman Penilaian Petugas.</span>
+                  </div>
                 </label>
               </div>
 

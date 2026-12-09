@@ -3,12 +3,15 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import RoleSwitcher from "@/components/RoleSwitcher";
 
 type Profile = {
   nama: string;
   username: string;
   role: "ADMIN" | "LAYANAN_PUBLIK" | "PERMINTAAN_DATA" | null;
   counterId?: number | null;
+  isAdmin?: boolean;
+  isEvaluationAdmin?: boolean;
   isSubstitute?: boolean;
 };
 
@@ -78,6 +81,8 @@ function AppNavInner() {
       setProfile({
         ...(data.user ?? {}),
         counterId: data.counterId ?? data.user?.counterId ?? null,
+        isAdmin: data.user?.isAdmin ?? false,
+        isEvaluationAdmin: data.user?.isEvaluationAdmin ?? false,
         isSubstitute: data.user?.isSubstitute ?? false,
       });
     };
@@ -91,8 +96,13 @@ function AppNavInner() {
 
   if (!profile) return null;
 
-  const gradient = ROLE_GRADIENT[String(profile.role)] ?? "from-zinc-500 to-zinc-700";
-  const roleLabel = ROLE_LABEL[String(profile.role)] ?? profile.role ?? "Tanpa Penugasan";
+  const isEvalOnly = profile.role === null && Boolean(profile.isEvaluationAdmin);
+  const gradient = isEvalOnly
+    ? "from-violet-500 to-purple-600"
+    : ROLE_GRADIENT[String(profile.role)] ?? "from-zinc-500 to-zinc-700";
+  const roleLabel = isEvalOnly
+    ? "Admin Penilaian"
+    : ROLE_LABEL[String(profile.role)] ?? profile.role ?? "Tanpa Penugasan";
 
   // Build nav items based on role
   let navItems: NavItem[];
@@ -138,7 +148,25 @@ function AppNavInner() {
       { href: "/profile", label: "Akun", icon: "👤" },
     ];
   } else {
-    navItems = DATA_OFFICER_NAV;
+    navItems = [...DATA_OFFICER_NAV];
+  }
+
+  if (profile.role !== "ADMIN" && profile.isEvaluationAdmin) {
+    const profileIdx = navItems.findIndex((item) => item.href === "/profile");
+    const evalItem: NavItem = {
+      href: "/admin/penilaian-petugas",
+      label: "Penilaian Petugas",
+      icon: "🏅",
+    };
+    if (profileIdx >= 0) {
+      navItems = [
+        ...navItems.slice(0, profileIdx),
+        evalItem,
+        ...navItems.slice(profileIdx),
+      ];
+    } else {
+      navItems = [...navItems, evalItem];
+    }
   }
 
   const isAdminRole = profile.role === "ADMIN";
@@ -146,7 +174,7 @@ function AppNavInner() {
   return (
     <nav className="flex flex-col gap-2">
       {/* Main bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-sm">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-sm">
         {/* Left side */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Home */}
@@ -159,10 +187,15 @@ function AppNavInner() {
             <span className="hidden sm:inline">Beranda</span>
           </Link>
 
-          {/* Role badge */}
-          <div className={`hidden sm:flex items-center gap-1.5 rounded-xl bg-gradient-to-r ${gradient} px-3 py-2`}>
-            <span className="text-xs font-bold text-white">{roleLabel}{profile.isSubstitute ? " · Pengganti" : ""}</span>
-          </div>
+          {/* Role badge / switcher */}
+          <RoleSwitcher
+            role={profile.role}
+            counterId={profile.counterId}
+            isAdmin={profile.isAdmin}
+            isSubstitute={profile.isSubstitute}
+            labelOverride={isEvalOnly ? "Admin Penilaian" : undefined}
+            gradientOverride={isEvalOnly ? gradient : undefined}
+          />
         </div>
 
         {/* Right: profile + logout */}

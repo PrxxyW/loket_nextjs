@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import AppNav from "@/components/AppNav";
+import RoleSwitcher from "@/components/RoleSwitcher";
 
 const navItems = [
   { href: "/admin/assignments", label: "Penugasan", icon: "📋" },
@@ -32,7 +34,11 @@ export default function AdminNav() {
   const [profile, setProfile] = useState<{
     nama: string;
     username: string;
-    role: string;
+    role: "ADMIN" | "LAYANAN_PUBLIK" | "PERMINTAAN_DATA" | null;
+    counterId?: number | null;
+    isAdmin?: boolean;
+    isEvaluationAdmin?: boolean;
+    isSubstitute?: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -52,10 +58,13 @@ export default function AdminNav() {
     window.location.href = "/login";
   };
 
+  if (!profile) return null;
+  if (!profile.isAdmin) return <AppNav />;
+
   return (
     <nav className="flex flex-col gap-3">
       {/* Top bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-sm">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-sm">
         {/* Logo + Home */}
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -68,10 +77,14 @@ export default function AdminNav() {
 
           <div className="h-5 w-px bg-zinc-200" />
 
-          <div className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 px-3 py-2">
-            <span className="text-sm">⚙️</span>
-            <span className="text-xs font-bold text-white">Admin Panel</span>
-          </div>
+          <RoleSwitcher
+            role={profile?.role ?? "ADMIN"}
+            counterId={profile?.counterId ?? null}
+            isAdmin={profile?.isAdmin ?? true}
+            isSubstitute={profile?.isSubstitute ?? false}
+            labelOverride="Admin Panel"
+            icon="⚙️"
+          />
         </div>
 
         {/* Profile + Logout */}

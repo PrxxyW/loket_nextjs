@@ -31,9 +31,10 @@ model User {
   username  String   @unique
   password  String
   nama      String
-  counterId Int?
-  isAdmin   Boolean  @default(false)
-  createdAt DateTime @default(now())
+  counterId         Int?
+  isAdmin           Boolean  @default(false)
+  isEvaluationAdmin Boolean  @default(false) @map("is_evaluation_admin")
+  createdAt         DateTime @default(now())
 
   counter Counter? @relation(fields: [counterId], references: [id])
   assignments Assignment[]

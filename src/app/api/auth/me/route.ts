@@ -15,6 +15,8 @@ export async function GET() {
         username: session.username,
         role: session.role,
         counterId: session.counterId,
+        isAdmin: session.isAdmin,
+        isEvaluationAdmin: Boolean(session.isEvaluationAdmin),
         isSubstitute: session.isSubstitute ?? false,
       },
       counterId: session.counterId,
